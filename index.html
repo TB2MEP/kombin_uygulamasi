@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kombin Dolabım</title>
+<meta name="claude:search" content="Gardıroptaki kıyafetlerin fotoğrafını ekleyip rastgele kombin oluşturan kişisel dolap sayfası. Parçaları kategoriye göre kaydeder, istenen parçayı kilitleyip kalanları karıştırır, beğenilen kombinleri saklar. Kıyafet kombin planlayıcısı ve dijital gardırop uygulamasına benzer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b2a86">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#ECEEF2;--card:#fff;--ink:#1c2233;--mut:#6b7285;--acc:#5b2a86;--accI:#fff;--line:#d5d9e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161d;--card:#1e222d;--ink:#eceef4;--mut:#9aa1b5;--acc:#c9a4f0;--accI:#1a1030;--line:#303646;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161d;--card:#1e222d;--ink:#eceef4;--mut:#9aa1b5;--acc:#c9a4f0;--accI:#1a1030;--line:#303646;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;max-width:520px;margin-inline:auto;padding:12px 14px 90px}
+h1{font-size:26px;font-weight:800;margin:6px 0 12px;letter-spacing:-.5px}
+nav{display:flex;gap:6px;margin-bottom:14px}
+nav button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px inherit;font-family:inherit}
+nav button.on{background:var(--acc);color:var(--accI);border-color:var(--acc)}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:var(--accI);font:800 17px "Bricolage Grotesque",system-ui,sans-serif}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px;padding:10px}
+.row{display:flex;gap:8px;margin-top:10px}
+.slot{position:relative;background:var(--card);border-radius:14px;margin-bottom:8px;overflow:hidden;display:flex;align-items:center;gap:12px;padding:8px;border:2px solid transparent}
+.slot.lk{border-color:var(--acc)}
+.slot img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:var(--line)}
+.slot b{display:block;font-size:17px}.slot span{color:var(--mut);font-size:14px}
+.slot button{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;font:600 14px "Bricolage Grotesque",system-ui,sans-serif}
+.slot.lk button{background:var(--acc);color:var(--accI);border-color:var(--acc)}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.it{position:relative;background:var(--card);border-radius:10px;overflow:hidden}
+.it img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.it small{display:block;padding:4px 6px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1}
+h2{font-size:16px;margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.sm{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px "Bricolage Grotesque",system-ui,sans-serif}
+.chips button.on{background:var(--acc);color:var(--accI);border-color:var(--acc)}
+.mut{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.offi img{opacity:.28;filter:grayscale(1)}.it{cursor:pointer}
+select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.fav{background:var(--card);border-radius:12px;padding:8px;margin-bottom:8px}
+.fav .imgs{display:flex;gap:6px;overflow-x:auto}.fav img{width:70px;height:70px;object-fit:cover;border-radius:8px;flex:none}
+.fav button{margin-top:6px;border:0;background:none;color:var(--mut);font:600 13px "Bricolage Grotesque",system-ui,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Kombin Dolabım</h1>
+<div id="pf"></div>
+<nav><button data-t="k" class="on">Kombin</button><button data-t="d">Dolap</button><button data-t="f">Favoriler</button></nav>
+<main id="app"></main>
+<script>
+const CATS={ust:'Üst',alt:'Alt',elbise:'Elbise',dis:'Dış giyim',ayak:'Ayakkabı',aks:'Aksesuar'};
+let items=[],favs=[],sc=[],cur={},lock={},tab='k',addCat='ust';
+let profiles=[{id:'p0',name:'Ben'}],pid='p0',pmode=null;
+const K=b=>pid==='p0'?b:b+'_'+pid;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+let db;
+function open(){return new Promise(r=>{try{const q=indexedDB.open('kombin',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
+function get(k){return new Promise(r=>{if(!db)return r(null);try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function put(k,v){try{if(db)db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+const save=()=>{put(K('items'),items);put(K('favs'),favs);put(K('sc'),sc);put('profiles',profiles);put('cp',pid)};
+function del(k){try{if(db)db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
+async function loadP(){items=(await get(K('items')))||[];favs=(await get(K('favs')))||[];sc=(await get(K('sc')))||[]}
+async function sw(id){pid=id;cur={};lock={};await loadP();save();render()}
+function pbar(){
+  const p=profiles.find(x=>x.id===pid);
+  let h='<div class="chips" style="margin-bottom:10px">'+profiles.map(x=>`<button data-p="${x.id}" class="${x.id===pid?'on':''}">${esc(x.name)}</button>`).join('')+'<button id="pa">+ Kişi</button><button id="pe" aria-label="Profil ayarları">⚙</button></div>';
+  if(pmode==='add')h+='<div class="row" style="margin-bottom:10px"><input type="text" id="pn" placeholder="Kişinin adı" style="flex:1"><button class="sm" id="po">Ekle</button></div>';
+  if(pmode==='edit')h+=`<div class="row" style="margin-bottom:10px"><input type="text" id="pn" value="${esc(p.name)}" style="flex:1"><button class="sm" id="po">Adı kaydet</button>${profiles.length>1?'<button class="sm" id="pd">Profili sil</button>':''}</div>`;
+  const f=$('#pf');f.innerHTML=h;
+  f.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pmode=null;sw(b.dataset.p)});
+  $('#pa').onclick=()=>{pmode=pmode==='add'?null:'add';render()};
+  $('#pe').onclick=()=>{pmode=pmode==='edit'?null:'edit';render()};
+  const po=$('#po');if(po)po.onclick=()=>{const n=$('#pn').value.trim();if(!n)return;
+    if(pmode==='add'){const id='p'+Date.now();profiles.push({id,name:n});pmode=null;sw(id)}
+    else{p.name=n;pmode=null;save();render()}};
+  const pd=$('#pd');if(pd)pd.onclick=()=>{if(!pd.dataset.s){pd.dataset.s=1;pd.textContent='Emin misin? Tüm parçalar silinir';return}
+    ['items','favs','sc'].forEach(b=>del(K(b)));profiles=profiles.filter(x=>x.id!==pid);pmode=null;sw(profiles[0].id)};
+}
+const same=s=>items.every(i=>!!i.off===!s.ids.includes(i.id));
+function bindSc(a){a.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const s=sc[+b.dataset.sc];items.forEach(i=>i.off=!s.ids.includes(i.id));cur={};lock={};save();render()})}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=480,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=u})}
+const by=c=>items.filter(i=>i.cat===c);
+const act=c=>items.filter(i=>i.cat===c&&!i.off);
+const pick=c=>{const a=act(c);return a.length?a[Math.floor(Math.random()*a.length)].id:null};
+function shuffle(){
+  const dress=lock.elbise&&cur.elbise?true:(lock.ust||lock.alt)?false:act('elbise').length>0&&(!act('ust').length||!act('alt').length||Math.random()<.35);
+  const n={};
+  (dress?['elbise']:['ust','alt']).concat(['dis','ayak','aks']).forEach(s=>{
+    if(lock[s]&&cur[s])n[s]=cur[s];
+    else if(s==='dis'||s==='aks')n[s]=Math.random()<.5?pick(s):null;
+    else n[s]=pick(s);
+  });
+  cur=n;
+}
+const item=id=>items.find(i=>i.id===id);
+function render(){
+  pbar();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const a=$('#app');
+  if(tab==='k'){
+    const scb=sc.length?'<div class="chips" style="margin-bottom:10px">'+sc.map((s,n)=>`<button data-sc="${n}" class="${same(s)?'on':''}">${s.name}</button>`).join('')+'</div>':'';
+    if(items.filter(i=>!i.off).length<2){a.innerHTML=scb+'<div class="empty">'+(items.length?'Kombine dahil en az 2 parça lazım. Dolap sekmesinde parçalara dokunarak dahil et.':'Önce Dolap sekmesinden birkaç parça ekle.')+'</div>';bindSc(a);return}
+    const ids=Object.entries(cur).filter(([s,id])=>id&&item(id));
+    a.innerHTML=scb+'<button class="btn" id="sh">Karıştır</button>'+
+      (ids.length?'<div style="height:12px"></div>'+ids.map(([s,id])=>{const it=item(id);return `<div class="slot ${lock[s]?'lk':''}"><img src="${it.img}" alt=""><div><b>${CATS[s]}</b><span>${it.name||''}</span></div><button data-l="${s}">${lock[s]?'Kilitli':'Kilitle'}</button></div>`}).join('')+'<div class="row"><button class="btn ghost" id="sv">Favoriye ekle</button></div>':'<div class="empty">Karıştır düğmesine bas.</div>');
+    $('#sh').onclick=()=>{shuffle();render()};bindSc(a);
+    a.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lock[b.dataset.l]=!lock[b.dataset.l];render()});
+    const sv=$('#sv');if(sv)sv.onclick=()=>{favs.unshift({id:Date.now(),ids:ids.map(x=>x[1])});save();toast('Favorilere eklendi')};
+  }
+  if(tab==='d'){
+    a.innerHTML=`<select id="cs">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===addCat?'selected':''}>${v}</option>`).join('')}</select><div class="row"><label class="btn" style="text-align:center">Fotoğraf ekle<input id="fi" type="file" accept="image/*" multiple hidden></label></div><h2>Kombine dahil olanlar</h2><p class="mut">Parçaya dokununca kombinden çıkar ya da geri girer. Soluk parçalar karıştırmaya katılmaz.</p><div class="chips"><button id="ia">Hepsini dahil et</button><button id="ix">Hepsini hariç tut</button></div><h2>Senaryolar</h2><div class="row"><input type="text" id="sn" placeholder="Örn. Ev, Dışarı, İş" style="flex:1"><button class="sm" id="ss">Seçimi kaydet</button></div><div class="chips" style="margin-top:8px">${sc.map((s,n)=>`<span><button data-sc="${n}" class="${same(s)?'on':''}">${s.name}</button><button data-sx="${n}" aria-label="Senaryoyu sil">×</button></span>`).join('')}</div>`+
+      Object.entries(CATS).map(([k,v])=>by(k).length?`<h2>${v} (${by(k).length})</h2><div class="grid">${by(k).map(i=>`<div class="it ${i.off?'offi':''}" data-t="${i.id}"><img src="${i.img}" alt=""><button class="x" data-d="${i.id}" aria-label="Sil">×</button></div>`).join('')}</div>`:'').join('')||'';
+    $('#cs').onchange=e=>addCat=e.target.value;
+    a.querySelectorAll('.it img').forEach(m=>m.onclick=()=>{const it=items.find(x=>String(x.id)===m.closest('.it').dataset.t);it.off=!it.off;cur={};save();render()});
+    $('#ia').onclick=()=>{items.forEach(i=>i.off=false);cur={};save();render()};
+    $('#ix').onclick=()=>{items.forEach(i=>i.off=true);cur={};save();render()};
+    $('#ss').onclick=()=>{const n=$('#sn').value.trim();if(!n){toast('Önce bir isim yaz');return}const ids=items.filter(i=>!i.off).map(i=>i.id),k=sc.findIndex(s=>s.name===n);if(k>=0)sc[k].ids=ids;else sc.push({name:n,ids});save();toast('Senaryo kaydedildi');render()};
+    bindSc(a);
+    a.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{sc.splice(+b.dataset.sx,1);save();render()});
+    $('#fi').onchange=async e=>{for(const f of e.target.files){const img=await shrink(f);if(img)items.push({id:Date.now()+Math.random(),cat:addCat,img,name:''})}save();toast('Eklendi');render()};
+    a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.c){items=items.filter(i=>String(i.id)!==b.dataset.d);save();render()}else{b.dataset.c=1;b.textContent='Sil?';b.style.width='auto';b.style.padding='0 8px';b.style.borderRadius='13px'}});
+  }
+  if(tab==='f'){
+    const ok=favs.filter(f=>f.ids.some(item));
+    a.innerHTML=ok.length?ok.map(f=>`<div class="fav"><div class="imgs">${f.ids.filter(item).map(i=>`<img src="${item(i).img}" alt="">`).join('')}</div><button data-r="${f.id}">Kaldır</button></div>`).join(''):'<div class="empty">Beğendiğin kombinleri Kombin sekmesinden buraya ekleyebilirsin.</div>';
+    a.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{favs=favs.filter(f=>String(f.id)!==b.dataset.r);save();render()});
+  }
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+open().then(async()=>{profiles=(await get('profiles'))||profiles;pid=(await get('cp'))||'p0';if(!profiles.find(x=>x.id===pid))pid=profiles[0].id;await loadP();render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
